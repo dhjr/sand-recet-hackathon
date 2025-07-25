@@ -1,5 +1,5 @@
 import { Innertube } from "youtubei.js";
-import { parseStringPromise } from "xml2js"; // npm install xml2js
+import { parseStringPromise } from "xml2js";
 
 const youtube = await Innertube.create();
 const videoId = "SccSCuHhOw0"; // Your test video

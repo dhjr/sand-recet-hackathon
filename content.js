@@ -17,35 +17,39 @@ function getYouTubeVideoId() {
 }
 
 async function handlePauseAndSendToServer() {
-	const video = document.querySelector("video");
-	if (!video) return;
-
-	video.pause();
-	const pausedTime = video.currentTime.toFixed(2);
-
-	console.log("📺 Video ID:", videoId);
-	console.log("⏸️ Paused at:", pausedTime);
-
-	fetch(`http://localhost:3000/api/transcript/${videoId}/${pausedTime}`)
-		.then((res) => res.json())
-		.then((data) => console.log("📤 Server response:", data))
-		.catch((err) => console.error("❌ Error contacting server:", err));
-
 	const videoId = getYouTubeVideoId();
 	if (!videoId) {
 		console.error("❌ Could not extract YouTube video ID");
 		return;
 	}
 
+	const video = document.querySelector("video");
+	if (!video) return;
+
+	video.pause();
+	const pausedTime = video.currentTime.toFixed(2);
+
 	try {
-		await fetch(
+		const response = await fetch(
 			`http://localhost:3000/api/transcript/${videoId}/${pausedTime}`
 		);
+
+		if (!response.ok) {
+			throw new Error(`Server error: ${response.status}`);
+		}
+
+		const data = await response.json();
+		console.log("Transcript data:", data);
+
+		// Send to popup for display
+		chrome.runtime.sendMessage({
+			type: "transcriptData",
+			data,
+		});
 	} catch (error) {
-		console.error("❌ Failed to contact server:", error);
+		console.error("❌ Failed to process transcript:", error);
 	}
 }
-
 chrome.runtime.onMessage.addListener((msg) => {
 	if (msg.action === "pause-and-fetch") {
 		handlePauseAndSendToServer();

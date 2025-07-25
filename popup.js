@@ -24,14 +24,8 @@ document.getElementById("pauseBtn").addEventListener("click", () => {
 			const tab = tabs[0];
 			if (!tab || !tab.id) return alert("No active tab found.");
 
-			chrome.scripting.executeScript({
-				target: { tabId: tab.id },
-				func: () => {
-					const video = document.querySelector("video");
-					if (video) video.pause();
-					else alert("No video found.");
-				},
-			});
+			// Send message to content script instead of executing script
+			chrome.tabs.sendMessage(tab.id, { action: "pause-and-fetch" });
 		});
 	});
 });
